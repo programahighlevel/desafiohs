@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>DESAFIO HS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #050507;
+      --color-bg-deep: #020203;
+      --color-surface: #101014;
+      --color-text: #f7f4f2;
+      --color-text-secondary: #d8d0cb;
+      --color-text-muted: #9d8f89;
+      --color-accent-1: #b11226;
+      --color-accent-2: #ff4d5e;
+      --color-accent-3: #4a0a11;
+      --color-glass-bg: rgba(255,255,255,0.05);
+      --color-glass-border: rgba(255,255,255,0.09);
+      --color-vignette: rgba(0,0,0,0.60);
+      --font-display: 'Cormorant Garamond', serif;
+      --font-body: 'Manrope', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #050507; --color-text: #f7f4f2; --glow-color-rgb: 177,18,38; --font-body: 'Manrope', sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: var(--font-body); color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; inset: 0; background: radial-gradient(circle at top, rgba(177,18,38,0.10), transparent 35%), linear-gradient(140deg, #030304 0%, #07070a 45%, #0a0a0f 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity .7s ease, transform .7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: min(100%, 1180px); margin: 0 auto; padding: clamp(1.2rem, 3vw, 2.6rem); }
+    .nav-controls { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: rgba(12,12,16,.62); backdrop-filter: blur(12px); padding: 10px 24px; border-radius: 40px; border: 1px solid rgba(255,255,255,.08); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: rgba(255,255,255,.04); color: #ff6b77; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .slide-dots { display: flex; gap: 8px; }
+    .slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.15); cursor: pointer; transition: .3s; }
+    .slide-dots .dot.active { background: #c91831; transform: scale(1.25); }
+    .slide-counter { font-size: .8rem; color: #9d8f89; min-width: 44px; text-align: center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(90px); animation: float-slow 12s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 16s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 20s ease-in-out infinite reverse; }
+    .blob:nth-child(4) { animation: float-drift 18s ease-in-out infinite reverse; }
+    .slide::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); background-size: 280px 280px; opacity:.06; mix-blend-mode:overlay; }
+    .slide::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background: radial-gradient(ellipse at center, transparent 48%, rgba(0,0,0,.72) 100%); }
+    @keyframes float-slow { 0% { transform: translate(0,0) scale(1);} 25% { transform: translate(50px,-40px) scale(1.12);} 50% { transform: translate(-30px,35px) scale(.92);} 75% { transform: translate(40px,15px) scale(1.07);} 100% { transform: translate(0,0) scale(1);} }
+    @keyframes float-drift { 0% { transform: translate(0,0) scale(1) rotate(0deg);} 33% { transform: translate(-60px,-55px) scale(1.14) rotate(4deg);} 66% { transform: translate(35px,30px) scale(.9) rotate(-3deg);} 100% { transform: translate(0,0) scale(1) rotate(0deg);} }
+    @keyframes glow-pulse { 0%,100% { box-shadow: 0 0 30px rgba(177,18,38,.20), inset 0 0 40px rgba(255,255,255,.02);} 50% { box-shadow: 0 0 44px rgba(255,77,94,.28), inset 0 0 60px rgba(255,255,255,.03);} }
+    @keyframes float { 0%,100% { transform: translateY(0px);} 50% { transform: translateY(-10px);} }
+    .hero-badge { letter-spacing: .42em; text-transform: uppercase; font-size: .8rem; color: #b6a39d; }
+    .display { font-family: 'Cormorant Garamond', serif; }
+    .glass-card { background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.09); box-shadow: 0 28px 60px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.05); backdrop-filter: blur(10px); border-radius: 26px; }
+    .soft-panel { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.08); border-radius: 22px; box-shadow: 0 18px 40px rgba(0,0,0,.34); }
+    .accent-line { width: 120px; height: 2px; background: linear-gradient(90deg, transparent, #d02a3f, transparent); }
+    .quote-box { border-left: 3px solid rgba(255,77,94,.8); padding-left: 1.2rem; }
+    .pill { border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); border-radius: 999px; padding: .45rem .9rem; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: #d7c7c1; }
+    .metric { font-size: clamp(2rem,4vw,3.4rem); line-height: .95; }
+    .checklist li::marker { color: #ff5b68; }
+    .deco-shape { position:absolute; border-radius:999px; filter: blur(2px); opacity:.18; z-index:1; pointer-events:none; }
+    .ring { position:absolute; border:1px solid rgba(255,255,255,.07); border-radius:999px; }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+
+  <div class="slide active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-140px;right:-100px;background:rgba(177,18,38,.22);"></div>
+      <div class="blob" style="width:360px;height:360px;bottom:-120px;left:-60px;background:rgba(255,77,94,.16);"></div>
+      <div class="blob" style="width:280px;height:280px;top:38%;left:12%;background:rgba(128,10,23,.16);"></div>
+      <div class="blob" style="width:240px;height:240px;bottom:14%;right:20%;background:rgba(255,255,255,.04);"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+        <div class="content text-center">
+      <div class="reveal hero-badge mb-5">High Start • High Level</div>
+      <div class="reveal text-[88px] leading-none mb-4" style="animation: float 3.5s ease-in-out infinite;">⬢</div>
+      <h1 class="reveal display text-[clamp(3.2rem,8vw,5.6rem)] font-semibold tracking-[.06em] text-white mb-2">DESAFIO HS</h1>
+      <p class="reveal text-[clamp(1.05rem,2vw,1.45rem)] text-text-secondary max-w-[760px] mx-auto mb-7">7 dias de execução estratégica para transformar conhecimento em movimento.</p>
+      <div class="reveal accent-line mx-auto mb-7"></div>
+      <p class="reveal display text-[clamp(1.45rem,2.8vw,2.4rem)] italic text-[#f3dcde] max-w-[820px] mx-auto leading-tight">“Negócios previsíveis não crescem por motivação.<br>Crescem por execução.”</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="2">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:400px;height:400px;top:-80px;right:-80px;background:rgba(177,18,38,.12);"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-80px;left:-50px;background:rgba(255,77,94,.08);"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.03" style="width:180px;height:180px;background:radial-gradient(circle, rgba(255,77,94,.28), transparent 68%);top:18%;left:8%;"></div>
+    <div class="content">
+      <div class="pill reveal mb-5 inline-flex">Base construída</div>
+      <h2 class="reveal display text-[clamp(2.4rem,5vw,4rem)] font-semibold mb-8 max-w-[760px] leading-[.95]">O que vocês construíram até aqui</h2>
+      <div class="grid grid-cols-4 gap-4 mb-8">
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Estrutura</div><div class="text-xl font700 text-white">Oferta</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Autoridade</div><div class="text-xl text-white">Posicionamento</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Atração</div><div class="text-xl text-white">Conteúdo</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Conversão</div><div class="text-xl text-white">Funil</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Receita</div><div class="text-xl text-white">Vendas</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Controle</div><div class="text-xl text-white">Gestão</div></div>
+        <div class="glass-card p-5 reveal col-span-2"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Experiência e escala</div><div class="text-xl text-white">Entrega com estratégia</div></div>
+      </div>
+      <div class="soft-panel p-8 reveal quote-box max-w-[950px]">
+        <p class="text-[1.25rem] leading-relaxed text-text-secondary">Agora vocês já possuem clareza, direção e estratégia. Chegou o momento de provar o que acontece quando existe execução.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="3">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-70px;left:-70px;background:rgba(177,18,38,.1);"></div>
+      <div class="blob" style="width:320px;height:320px;bottom:-90px;right:-70px;background:rgba(255,77,94,.09);"></div>
+    </div>
+    <div class="content">
+      <div class="pill reveal mb-5 inline-flex">Direção real</div>
+      <h2 class="reveal display text-[clamp(2.4rem,5vw,4rem)] font-semibold mb-8">O verdadeiro objetivo</h2>
+      <div class="grid grid-cols-2 gap-6 mb-7">
+        <div class="glass-card p-8 reveal">
+          <div class="text-sm uppercase tracking-[.18em] text-[#ff8c97] mb-4">Não é sobre</div>
+          <ul class="space-y-4 text-[1.14rem] text-text-secondary checklist list-disc pl-5">
+            <li>Perfeição.</li>
+            <li>Faturamento imediato.</li>
+          </ul>
+        </div>
+        <div class="glass-card p-8 reveal" style="animation: glow-pulse 4s ease-in-out infinite;">
+          <div class="text-sm uppercase tracking-[.18em] text-[#ff8c97] mb-4">É sobre</div>
+          <div class="grid grid-cols-2 gap-4 text-[1.06rem] text-white">
+            <div class="soft-panel p-4">Execução</div>
+            <div class="soft-panel p-4">Consistência</div>
+            <div class="soft-panel p-4">Previsibilidade</div>
+            <div class="soft-panel p-4">Movimento comercial diário</div>
+            <div class="soft-panel p-4 col-span-2">Implementação</div>
+          </div>
+        </div>
+      </div>
+      <p class="reveal display text-[clamp(1.5rem,2.8vw,2.3rem)] italic text-[#f0d8db] max-w-[900px]">“Quem cresce não é quem mais aprende. É quem mais implementa.”</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="4">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:420px;height:420px;top:-100px;right:-90px;background:rgba(177,18,38,.12);"></div>
+      <div class="blob" style="width:280px;height:280px;bottom:-60px;left:-40px;background:rgba(255,77,94,.08);"></div>
+    </div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content">
+      <div class="pill reveal mb-5 inline-flex">Modo operação</div>
+      <h2 class="reveal display text-[clamp(2.2rem,4.6vw,3.8rem)] font-semibold mb-3">Como funcionará o desafio</h2>
+      <p class="reveal text-[1.15rem] text-text-secondary mb-7">Durante os próximos 7 dias vocês entrarão em operação.</p>
+      <div class="grid grid-cols-2 gap-5 mb-6">
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Conteúdo</div><div class="text-[1.2rem] text-white">3 conteúdos estratégicos no feed</div><div class="text-text-secondary mt-2">Reels, carrossel ou ambos.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Presença diária</div><div class="text-[1.2rem] text-white">Stories todos os dias</div><div class="text-text-secondary mt-2">Movimento visível, recorrente e intencional.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Relacionamento</div><div class="text-[1.2rem] text-white">Social selling com 10 pessoas</div><div class="text-text-secondary mt-2">Contato ativo com conversas estratégicas.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Ação comercial</div><div class="text-[1.2rem] text-white">5 convites estratégicos</div><div class="text-text-secondary mt-2">Convites claros com intenção de avanço.</div></div>
+      </div>
+      <div class="grid grid-cols-[1.2fr_.8fr] gap-5">
+        <div class="soft-panel p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Meta mínima</div><div class="metric text-white font-extrabold">1 call agendada</div></div>
+        <div class="soft-panel p-6 reveal quote-box"><p class="text-text-secondary leading-relaxed">Se houver venda antes do encerramento, incrível. Mas o foco principal será a execução.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="5">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:360px;height:360px;top:-50px;left:-50px;background:rgba(177,18,38,.1);"></div>
+      <div class="blob" style="width:300px;height:300px;bottom:-80px;right:-50px;background:rgba(255,77,94,.08);"></div>
+    </div>
+    <div class="content text-center">
+      <div class="pill reveal mb-5 inline-flex">Critérios</div>
+      <h2 class="reveal display text-[clamp(2.4rem,5vw,4rem)] font-semibold mb-8">O que será avaliado</h2>
+      <div class="grid grid-cols-5 gap-4 mb-8 text-left">
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">01</div><div class="text-xl text-white">Consistência</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">02</div><div class="text-xl text-white">Execução</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">03</div><div class="text-xl text-white">Movimento</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">04</div><div class="text-xl text-white">Posicionamento</div></div>
+        <div class="glass-card p-5 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">05</div><div class="text-xl text-white">Implementação</div></div>
+      </div>
+      <p class="reveal display italic text-[clamp(1.5rem,2.8vw,2.2rem)] text-[#f1d8dc]">“O mercado recompensa quem permanece em movimento.”</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="6">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:420px;height:420px;top:-100px;right:-80px;background:rgba(177,18,38,.11);"></div>
+      <div class="blob" style="width:260px;height:260px;bottom:-60px;left:-30px;background:rgba(255,77,94,.09);"></div>
+    </div>
+    <div class="deco-shape" data-speed="0.04" style="width:240px;height:240px;background:radial-gradient(circle, rgba(177,18,38,.24), transparent 70%);top:8%;right:14%;"></div>
+    <div class="content">
+      <div class="pill reveal mb-5 inline-flex">Estrutura de apoio</div>
+      <h2 class="reveal display text-[clamp(2.4rem,5vw,4rem)] font-semibold mb-8">Suporte para execução</h2>
+      <div class="grid grid-cols-2 gap-5 mb-8">
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">IA</div><div class="text-[1.24rem] text-white">Ideias de conteúdos</div><div class="text-text-secondary mt-2">Mais velocidade para sair do planejamento e entrar na produção.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Script</div><div class="text-[1.24rem] text-white">Stories com direção estratégica</div><div class="text-text-secondary mt-2">Narrativa prática para ativar audiência e gerar resposta.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Grupo de WhatsApp</div><div class="text-[1.24rem] text-white">Direcionamento prático</div><div class="text-text-secondary mt-2">Troca rápida, apoio direto e clareza para executar.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-2">Método</div><div class="text-[1.24rem] text-white">Estrutura simples de execução</div><div class="text-text-secondary mt-2">Um caminho objetivo para manter performance ao longo da semana.</div></div>
+      </div>
+      <div class="soft-panel p-7 reveal quote-box max-w-[820px]"><p class="text-[1.2rem] text-text-secondary">“Vocês não estarão sozinhas na execução.”</p></div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="7">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:380px;height:380px;top:-80px;left:-80px;background:rgba(177,18,38,.1);"></div>
+      <div class="blob" style="width:340px;height:340px;bottom:-100px;right:-70px;background:rgba(255,77,94,.08);"></div>
+    </div>
+    <div class="content">
+      <div class="pill reveal mb-5 inline-flex">Diagnóstico em movimento</div>
+      <h2 class="reveal display text-[clamp(2.3rem,4.8vw,4rem)] font-semibold mb-8">O que esse desafio vai mostrar</h2>
+      <div class="grid grid-cols-3 gap-5 mb-8">
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">Travamento</div><div class="text-white text-[1.14rem]">Onde vocês travam.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">Conversão</div><div class="text-white text-[1.14rem]">Onde perdem vendas.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">Ajuste</div><div class="text-white text-[1.14rem]">Onde precisam melhorar.</div></div>
+        <div class="glass-card p-6 reveal"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">Validação</div><div class="text-white text-[1.14rem]">O que já está funcionando.</div></div>
+        <div class="glass-card p-6 reveal col-span-2"><div class="text-sm uppercase tracking-[.16em] text-text-muted mb-3">Ritmo comercial</div><div class="text-white text-[1.14rem]">Como gerar movimento com consistência.</div></div>
+      </div>
+      <p class="reveal display italic text-[clamp(1.5rem,2.8vw,2.2rem)] text-[#f1dbe0]">“Clareza vem da execução.”</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="8">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:560px;height:560px;top:-180px;right:-100px;background:rgba(177,18,38,.24);"></div>
+      <div class="blob" style="width:400px;height:400px;bottom:-120px;left:-80px;background:rgba(255,77,94,.16);"></div>
+      <div class="blob" style="width:260px;height:260px;top:45%;left:12%;background:rgba(110,9,20,.18);"></div>
+      <div class="blob" style="width:200px;height:200px;bottom:18%;right:18%;background:rgba(255,255,255,.04);"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1;"></canvas>
+    <div class="content text-center">
+      <div class="reveal hero-badge mb-5">Desafio HS • Final da aceleração</div>
+      <h2 class="reveal display text-[clamp(2.6rem,6vw,4.7rem)] font-semibold leading-[.92] text-white max-w-[900px] mx-auto mb-6">Movimento gera previsibilidade.<br>Previsibilidade gera crescimento.</h2>
+      <div class="reveal accent-line mx-auto mb-7"></div>
+      <p class="reveal text-[clamp(1.2rem,2.2vw,1.7rem)] text-[#eadadd] mb-3">Agora é hora de entrar em operação.</p>
+      <p class="reveal text-text-muted uppercase tracking-[.36em] text-[.85rem]">Executar • mover • refinar • crescer</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav-controls" aria-label="Controles dos slides">
+  <button class="nav-btn" onclick="changeSlide(-1)" aria-label="Slide anterior">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)" aria-label="Próximo slide">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 8</span>
+</div>
+
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) { const prev = document.querySelector('.slide.active'); const next = document.querySelector(`.slide[data-slide="${n}"]`); if (prev) prev.classList.remove('active'); if (next) { next.classList.add('active'); animateSlide(next); } current = n; updateNav(); }
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current)); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight;
+    const delay = i * 0.08;
+    el.style.transition = `opacity 0.45s ease ${delay}s, transform 0.45s ease ${delay}s`;
+    el.style.opacity = '1'; el.style.transform = 'translateY(0px)';
+  });
+}
+document.addEventListener('mousemove', (e) => {
+  const spotlight = document.querySelector('.mouse-spotlight');
+  if (spotlight) spotlight.style.background = `radial-gradient(540px circle at ${e.clientX}px ${e.clientY}px, rgba(177,18,38,0.08), transparent 42%)`;
+});
+(function(){
+  let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  document.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
+  (function tick(){
+    const ox = (mouseX - cx) / cx, oy = (mouseY - cy) / cy;
+    document.querySelectorAll('.deco-shape').forEach(shape => {
+      const speed = parseFloat(shape.dataset.speed) || 0.03;
+      shape.style.transform = `translate(${ox * speed * 100}px, ${oy * speed * 100}px)`;
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+window.initParticles = function(canvas, options) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+  const interactive = options.interactive !== false;
+  const count = options.count || (interactive ? 46 : 18);
+  let mx = -1000, my = -1000;
+  const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.26, vy: (Math.random() - 0.5) * 0.26, size: Math.random() * 2.4 + 0.7, alpha: Math.random() * 0.35 + 0.08 }));
+  if (interactive) {
+    canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; });
+    canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; });
+  }
+  (function animate(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      if (interactive) {
+        const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        if (dist < 120) { const force = (120 - dist) / 120 * 1.5; p.vx += (dx / dist) * force * 0.08; p.vy += (dy / dist) * force * 0.08; }
+      }
+      p.vx *= 0.985; p.vy *= 0.985; p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0; if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,70,88,${p.alpha})`; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  })();
+};
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 46 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
